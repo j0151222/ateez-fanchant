@@ -456,10 +456,11 @@ dialog a:hover{color:var(--accent)}
 </dialog>
 
 <script src="https://www.youtube.com/iframe_api"></script>
-<script src="lyrics.js?v=11"></script>
+<script src="lyrics.js?v=12"></script>
 <script>
 /* ===== 網站預設歌單：把「複製歌單資料」的結果貼在這裡 ===== */
 const DEFAULT_SONGS = [
+  { title:"UP", album:"GOLDEN HOUR : Part.6", era:"golden", url:"https://www.youtube.com/watch?v=zWD7sADRN64", tl:"" },
   { title:"Drip", album:"GOLDEN HOUR : Part.6", era:"crash", url:"https://www.youtube.com/watch?v=Ji2bTtVdSEw", tl:"" },
   { title:"BAD", album:"GOLDEN HOUR : Part.5", era:"golden", url:"https://www.youtube.com/watch?v=cSwxQupCwRI", tl:"" },
   { title:"Adrenaline", album:"GOLDEN HOUR : Part.4", era:"golden", url:"https://www.youtube.com/watch?v=3uN4ufH-23c", tl:"" },
@@ -537,6 +538,11 @@ function load(){
       if (!state.songs.some(s => lyricKey(s.title) === lyricKey(song.title))) state.songs.push({...song});
     }
     state.lyricsEdition = 1;
+    persist();
+  }
+  const upSong = DEFAULT_SONGS.find(s => s.title === 'UP');
+  if (upSong && !state.songs.some(s => lyricKey(s.title) === lyricKey(upSong.title))) {
+    state.songs.unshift({...upSong});
     persist();
   }
   $('warn').classList.toggle('show', !canSave);
@@ -649,7 +655,7 @@ function updateScriptView(){
   $('lyricsNote').textContent = full
     ? `完整原歌詞＋應援／發音提示（非翻譯） · ${data.source || `PDF 第 ${data.page} 頁`}。彩色文字保留原稿標記；`
       + (lyricSecs.length ? '播放時會跟著時間亮起，點時間可跳到該段。' : '尚未標記同步時間。')
-    : (chants.length ? `已載入 ${chants.length} 段同步應援；播放時會亮起，點句子可跳轉。約略時間的提示亮到下一段開始。` : (data ? '同步應援稿可在下方編輯；完整歌詞請切換上方按鈕。' : '這首尚未提供完整歌詞。'));
+    : (chants.length ? (data?.timingNote || `已載入 ${chants.length} 段同步應援；播放時會亮起，點句子可跳轉。約略時間的提示亮到下一段開始。`) : (data ? '同步應援稿可在下方編輯；完整歌詞請切換上方按鈕。' : '這首尚未提供完整歌詞。'));
 }
 $('fullLyricsBtn').onclick = () => { fullLyricsView = true; updateScriptView(); };
 $('timedLyricsBtn').onclick = () => { fullLyricsView = false; updateScriptView(); };
